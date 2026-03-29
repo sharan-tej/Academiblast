@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AcademiBlast — WhatsApp for Academies</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Instrument+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ── NAV ── -->
+<nav>
+  <div class="nav-logo">Academi<span>Blast</span></div>
+  <div class="nav-right">
+    <div class="nav-lock">
+      <svg viewBox="0 0 24 24"><path d="M12 1C8.676 1 6 3.676 6 7v2H4a2 2 0 00-2 2v10a2 2 0 002 2h16a2 2 0 002-2V11a2 2 0 00-2-2h-2V7c0-3.324-2.676-6-6-6zm0 2c2.276 0 4 1.724 4 4v2H8V7c0-2.276 1.724-4 4-4zm0 10a2 2 0 110 4 2 2 0 010-4z"/></svg>
+      <span class="nav-lock-text">Your data never leaves this tab</span>
+    </div>
+    <button class="nav-help" onclick="openGuide()">How to use ↗</button>
+  </div>
+</nav>
+
+<!-- ── GUIDE OVERLAY ── -->
+<div class="guide-overlay" id="guideOverlay" onclick="closeGuideOutside(event)">
+  <div class="guide-box">
+    <div class="guide-head">
+      <h2>How to use AcademiBlast</h2>
+      <button class="guide-close" onclick="closeGuide()">✕</button>
+    </div>
+    <div class="guide-steps">
+      <div class="gs">
+        <div class="gs-num">1</div>
+        <div class="gs-body">
+          <h4>Upload your roster</h4>
+          <p>Upload your Excel or CSV file, or paste a Google Sheets link. Your file should have columns for <strong>student/member name</strong>, <strong>phone number</strong>, and optionally <strong>group</strong>, <strong>level/rank</strong>, and <strong>branch</strong>. Column names don't need to be exact — just pick them from the dropdowns.</p>
+        </div>
+      </div>
+      <div class="gs">
+        <div class="gs-num">2</div>
+        <div class="gs-body">
+          <h4>Filter by group, level, and branch</h4>
+          <p>After uploading, filter chips appear automatically based on what's in your sheet. Click a chip to select that group. For example: click <code>Batch A</code> to message only Batch A, or click <code>Veterans</code> to message only veterans. You can combine multiple filters.</p>
+        </div>
+      </div>
+      <div class="gs">
+        <div class="gs-num">3</div>
+        <div class="gs-body">
+          <h4>Type specific names (optional)</h4>
+          <p>If you only want to message certain people — like students who haven't registered yet — type their names one per line, or upload a list. If you leave this blank, the group filters above decide who gets messaged.</p>
+        </div>
+      </div>
+      <div class="gs">
+        <div class="gs-num">4</div>
+        <div class="gs-body">
+          <h4>Write or pick a message template</h4>
+          <p>Use <code>{name}</code> in your message and it gets replaced with each student's name automatically. Pick from ready-made templates like "Fee reminder", "Event announcement", or write your own.</p>
+        </div>
+      </div>
+      <div class="gs">
+        <div class="gs-num">5</div>
+        <div class="gs-body">
+          <h4>Attach a flyer (optional)</h4>
+          <p>Upload a poster or schedule image. It gets copied to your clipboard each time a WhatsApp window opens — just paste it (Ctrl+V) into the chat.</p>
+        </div>
+      </div>
+      <div class="gs">
+        <div class="gs-num">6</div>
+        <div class="gs-body">
+          <h4>Send!</h4>
+          <p>Click <strong>Generate Messages</strong> to preview every contact, then click <strong>Open WhatsApp</strong> per person, or hit <strong>Send All</strong> to open them automatically one by one.</p>
+        </div>
+      </div>
+    </div>
+    <div class="guide-tip">
+      🔒 <strong>Privacy note:</strong> Nothing is uploaded to any server. Your roster, names, and images exist only in your browser memory. Refreshing the page wipes everything completely.
+    </div>
+  </div>
+</div>
+
+<!-- ── MAIN ── -->
+<div class="page">
+
+  <div class="hero">
+    <h1>Send WhatsApp messages<br>to your <em>whole academy</em> — instantly.</h1>
+    <p>Upload your roster, filter by branch, level, or group, and fire off personalised messages in minutes. Works for any academy — martial arts, dance, music, sports, tuition.</p>
+    <div class="privacy-bar">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1C8.676 1 6 3.676 6 7v2H4a2 2 0 00-2 2v10a2 2 0 002 2h16a2 2 0 002-2V11a2 2 0 00-2-2h-2V7c0-3.324-2.676-6-6-6zm0 2c2.276 0 4 1.724 4 4v2H8V7c0-2.276 1.724-4 4-4zm0 10a2 2 0 110 4 2 2 0 010-4z"/></svg>
+      Zero storage — your data never leaves this tab
+    </div>
+  </div>
+
+  <div class="steps">
+
+    <!-- ── STEP 1: ROSTER ── -->
+    <div class="acc active open" id="acc1">
+      <div class="acc-head" onclick="toggleAcc('acc1')">
+        <div class="acc-num">1</div>
+        <div class="acc-label">
+          <div class="acc-title">Upload your roster</div>
+          <div class="acc-sub" id="acc1sub">Excel, CSV, or Google Sheets</div>
+        </div>
+        <div class="acc-arrow">▼</div>
+      </div>
+      <div class="acc-body">
+        <div class="src-tabs">
+          <button class="src-tab on" onclick="switchSrc('file',this)">Excel / CSV</button>
+          <button class="src-tab" onclick="switchSrc('sheets',this)">Google Sheets</button>
+        </div>
+        <div id="srcFile">
+          <div class="dz" id="rDrop">
+            <input type="file" id="rFile" accept=".xlsx,.xls,.csv">
+            <div class="dz-icon">📋</div>
+            <div class="dz-text">Drop your roster file or <strong>click to browse</strong></div>
+          </div>
+          <div class="ok-row" id="rOk"><span>✅</span><span id="rOkName"></span></div>
+        </div>
+        <div id="srcSheets" style="display:none">
+          <label class="fl">Published sheet URL</label>
+          <input type="url" id="sheetsUrl" placeholder="https://docs.google.com/spreadsheets/d/…">
+          <p class="img-note" style="margin-top:6px">In Google Sheets: File → Share → Publish to web → select CSV → Copy link</p>
+          <button class="src-tab on" style="max-width:130px;margin-top:10px;" onclick="loadSheets()">Load Sheet</button>
+          <div class="ok-row" id="sheetsOk"><span>✅</span><span id="sheetsOkTxt"></span></div>
+        </div>
+        <!-- Column mapping -->
+        <div id="colMap" style="display:none;margin-top:16px;">
+          <div class="col2">
+            <div>
+              <label class="fl">Name column</label>
+              <select id="cName"><option value="">— select —</option></select>
+            </div>
+            <div>
+              <label class="fl">Phone column</label>
+              <select id="cPhone"><option value="">— select —</option></select>
+            </div>
+            <div>
+              <label class="fl">Group / Class <span style="font-weight:400;text-transform:none;letter-spacing:0">(optional)</span></label>
+              <select id="cGroup" onchange="buildPills()"><option value="">— none —</option></select>
+            </div>
+            <div>
+              <label class="fl">Level / Rank / Belt <span style="font-weight:400;text-transform:none;letter-spacing:0">(optional)</span></label>
+              <select id="cLevel" onchange="buildPills()"><option value="">— none —</option></select>
+            </div>
+            <div>
+              <label class="fl">Branch / Location <span style="font-weight:400;text-transform:none;letter-spacing:0">(optional)</span></label>
+              <select id="cBranch" onchange="buildPills()"><option value="">— none —</option></select>
+            </div>
+            <div>
+              <label class="fl">Country code</label>
+              <select id="cCode">
+                <option value="91">🇮🇳 +91 India</option>
+                <option value="1">🇺🇸 +1 USA / Canada</option>
+                <option value="44">🇬🇧 +44 UK</option>
+                <option value="61">🇦🇺 +61 Australia</option>
+                <option value="971">🇦🇪 +971 UAE</option>
+                <option value="65">🇸🇬 +65 Singapore</option>
+                <option value="60">🇲🇾 +60 Malaysia</option>
+                <option value="">Already in sheet</option>
+              </select>
+            </div>
+          </div>
+          <!-- FILTER PILLS -->
+          <div class="filter-section" id="filterSection" style="display:none">
+            <h3>Filter who to message</h3>
+            <div class="filter-row" id="frGroup" style="display:none">
+              <div class="filter-row-head">
+                <span class="filter-row-label">Group / Class</span>
+                <button class="clear-filter" onclick="clearFilter('group')">Clear</button>
+              </div>
+              <div class="pills" id="pillsGroup"></div>
+            </div>
+            <div class="filter-row" id="frLevel" style="display:none">
+              <div class="filter-row-head">
+                <span class="filter-row-label">Level / Rank / Role</span>
+                <button class="clear-filter" onclick="clearFilter('level')">Clear</button>
+              </div>
+              <div class="pills" id="pillsLevel"></div>
+            </div>
+            <div class="filter-row" id="frBranch" style="display:none">
+              <div class="filter-row-head">
+                <span class="filter-row-label">Branch / Location</span>
+                <button class="clear-filter" onclick="clearFilter('branch')">Clear</button>
+              </div>
+              <div class="pills" id="pillsBranch"></div>
+            </div>
+            <p class="img-note" style="margin-top:8px">Tip: Select nothing = message everyone. Select one or more = only those people.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── STEP 2: NAMES ── -->
+    <div class="acc" id="acc2">
+      <div class="acc-head" onclick="toggleAcc('acc2')">
+        <div class="acc-num">2</div>
+        <div class="acc-label">
+          <div class="acc-title">Specific names to message</div>
+          <div class="acc-sub">Optional — leave blank to use filters above</div>
+        </div>
+        <div class="acc-arrow">▼</div>
+      </div>
+      <div class="acc-body">
+        <p class="names-info">If you want to message only certain people — like students who haven't paid yet — type their names here (one per line). Otherwise leave this blank and use the group filters in Step 1.</p>
+        <textarea id="tNames" placeholder="Arjun Kumar&#10;Priya Sharma&#10;Mohammed Rafi&#10;…or leave blank"></textarea>
+        <div class="dz" style="margin-top:10px;padding:12px;">
+          <input type="file" id="nFile" accept=".txt,.xlsx,.xls,.csv">
+          <div class="dz-text" style="font-size:12px;">Or upload a names list <strong>(.txt / Excel / CSV)</strong></div>
+        </div>
+        <div class="ok-row" id="nOk"><span>✅</span><span id="nOkName"></span></div>
+      </div>
+    </div>
+
+    <!-- ── STEP 3: MESSAGE ── -->
+    <div class="acc" id="acc3">
+      <div class="acc-head" onclick="toggleAcc('acc3')">
+        <div class="acc-num">3</div>
+        <div class="acc-label">
+          <div class="acc-title">Your message</div>
+          <div class="acc-sub">Use {name} to personalise</div>
+        </div>
+        <div class="acc-arrow">▼</div>
+      </div>
+      <div class="acc-body">
+        <label class="fl">Quick templates</label>
+        <div class="tpl-chips">
+          <div class="tpl-chip" onclick="applyTpl('belt',this)">🥋 Belt test</div>
+          <div class="tpl-chip" onclick="applyTpl('fee',this)">💳 Fee reminder</div>
+          <div class="tpl-chip" onclick="applyTpl('event',this)">🌟 Event</div>
+          <div class="tpl-chip" onclick="applyTpl('absent',this)">📋 Absence</div>
+          <div class="tpl-chip" onclick="applyTpl('welcome',this)">🎉 Welcome</div>
+          <div class="tpl-chip" onclick="applyTpl('bday',this)">🎂 Birthday</div>
+        </div>
+        <label class="fl">Message text</label>
+        <textarea id="msgTxt" oninput="updatePreview()">Dear Parent, please quickly register {name} for the upcoming event. The registration link closes soon — don't miss it! 🙏</textarea>
+        <div class="bubble-wrap on" id="bubbleWrap">
+          <div class="bubble" id="bubblePrev"></div>
+          <div class="bubble-meta" id="bubbleMeta"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── STEP 4: IMAGE ── -->
+    <div class="acc" id="acc4">
+      <div class="acc-head" onclick="toggleAcc('acc4')">
+        <div class="acc-num">4</div>
+        <div class="acc-label">
+          <div class="acc-title">Attach a flyer / image</div>
+          <div class="acc-sub">Optional</div>
+        </div>
+        <div class="acc-arrow">▼</div>
+      </div>
+      <div class="acc-body">
+        <p class="names-info">Attach a poster, schedule, or any image. Every time a WhatsApp window opens, the image is automatically copied to your clipboard — just paste it into the chat.</p>
+        <div class="dz" id="iDrop">
+          <input type="file" id="iFile" accept="image/*">
+          <div class="dz-icon">🖼️</div>
+          <div class="dz-text">Drop image or <strong>click to attach</strong><br><span style="font-size:11px">JPG · PNG · GIF · max 5MB</span></div>
+        </div>
+        <div class="img-preview-wrap" id="iPrevWrap">
+          <img id="iPrev" class="img-preview" alt="">
+          <button class="img-rm" onclick="removeImg()">✕</button>
+        </div>
+        <div class="img-ready on" id="iReady" style="display:none">✅ Image ready — it will be copied to your clipboard each time you open WhatsApp.</div>
+        <p class="img-note" id="iNote">ℹ️ After the WhatsApp window opens, press <strong>Ctrl+V</strong> (or tap and paste on mobile) to attach the image.</p>
+      </div>
+    </div>
+
+  </div><!-- /steps -->
+
+  <button class="gen-btn" onclick="generate()">
+    <svg viewBox="0 0 24 24" fill="currentColor" width="17" height="17"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347zM12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm0 22C6.486 22 2 17.514 2 12S6.486 2 12 2s10 4.486 10 10-4.486 10-10 10z"/></svg>
+    Generate WhatsApp Messages
+  </button>
+
+  <!-- ── RESULTS ── -->
+  <div id="results">
+    <div class="res-head">
+      <div class="res-title">Ready to send</div>
+      <div class="cnt-badge" id="cntBadge">0 contacts</div>
+    </div>
+    <div class="warn-box" id="warnBox"></div>
+    <div class="contact-list" id="contactList"></div>
+    <div class="sa-card">
+      <div class="sa-left">
+        <h3>Send to everyone</h3>
+        <p>Opens each WhatsApp chat one by one — message is pre-filled, just hit Send.</p>
+      </div>
+      <button class="sa-btn" id="saBtn" onclick="sendAll()">
+        <svg viewBox="0 0 24 24" fill="currentColor" width="15" height="15"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+        Send All
+      </button>
+      <div class="prog-track" id="progTrack"><div class="prog-fill" id="progFill"></div></div>
+    </div>
+  </div>
+
+  <footer>AcademiBlast · All data stays in your browser · Refresh this page to wipe everything completely</footer>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
